@@ -56,8 +56,12 @@ import '../styles/birthday-experience.css';
 			<div class="scene__inner">
 				<p class="eyebrow">Collected moments, kept close</p>
 				<h2 class="scene-title" id="gallery-title" tabindex="-1">A gallery of <span class="script-accent">us.</span></h2>
-				<p class="lead">A few little frames for the moments worth keeping.<br />Tap a frame to see its note.</p>
-				<div class="photo-row">
+				<p class="lead">A few little frames for the moments worth keeping.<br /><span class="gallery-hint--desktop">Tap a frame to see its note.</span><span class="gallery-hint--mobile">Swipe through the frames, then tap one to see its note.</span></p>
+				<div class="gallery-slider">
+					<button class="gallery-slider__arrow gallery-slider__arrow--previous" type="button" aria-label="Previous gallery photos" aria-controls="photo-row" disabled>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+					</button>
+					<div class="photo-row" id="photo-row">
 					<button class="photo-card" type="button" data-memory="Good food, and the kind of company that makes every evening special." data-title="A Lovely Evening" data-image="/images/a-lovely-evening.webp" data-photo-alt="Dinner date together" data-interaction="moment">
 						<span class="photo-card__art" aria-hidden="true">🍽️</span>
 						<span class="photo-card__caption">A Lovely Evening</span>
@@ -77,6 +81,10 @@ import '../styles/birthday-experience.css';
 					<button class="photo-card" type="button" data-memory="A few silly poses, genuine smiles, and snapshots of my favorite person." data-title="Silly Little Us" data-image="/images/silly-little-us.webp" data-photo-alt="One photo of us together inside the photo booth" data-interaction="moment">
 						<span class="photo-card__art" aria-hidden="true">📸</span>
 						<span class="photo-card__caption">Silly Little Us</span>
+					</button>
+					</div>
+					<button class="gallery-slider__arrow gallery-slider__arrow--next" type="button" aria-label="Next gallery photos" aria-controls="photo-row">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
 					</button>
 				</div>
 				<div class="actions"><button class="button button--primary" type="button" data-continue disabled aria-describedby="gallery-progress">Continue to my letter <span aria-hidden="true">→</span></button></div>
@@ -233,6 +241,12 @@ import '../styles/birthday-experience.css';
 		scenes[activeScene]?.classList.remove('is-active');
 		activeScene = nextScene;
 		scenes[activeScene]?.classList.add('is-active');
+		if (activeScene === 2 && galleryRow) {
+			window.requestAnimationFrame(() => {
+				scrollGalleryToCard(galleryCards[0], false);
+				updateGalleryArrows();
+			});
+		}
 		if (scenes[activeScene]) updateSceneInteractions(scenes[activeScene]);
 		stepButtons.forEach((button, stepIndex) => {
 			const unlocked = stepIndex <= highestUnlockedScene;
@@ -312,6 +326,50 @@ import '../styles/birthday-experience.css';
 			memoryModal?.classList.add('is-open');
 			document.querySelector('#close-modal')?.focus();
 		});
+	});
+
+	const galleryRow = document.querySelector<HTMLElement>('#photo-row');
+	const galleryCards = [...(galleryRow?.querySelectorAll<HTMLElement>('.photo-card') ?? [])];
+	const previousGalleryButton = document.querySelector<HTMLButtonElement>('.gallery-slider__arrow--previous');
+	const nextGalleryButton = document.querySelector<HTMLButtonElement>('.gallery-slider__arrow--next');
+	function updateGalleryArrows() {
+		if (!galleryRow) return;
+		const maxScroll = Math.max(0, galleryRow.scrollWidth - galleryRow.clientWidth);
+		previousGalleryButton?.toggleAttribute('disabled', galleryRow.scrollLeft <= 1);
+		nextGalleryButton?.toggleAttribute('disabled', galleryRow.scrollLeft >= maxScroll - 1);
+	}
+	function scrollGalleryToCard(card, smooth = true) {
+		if (!galleryRow || !card) return;
+		const rowBounds = galleryRow.getBoundingClientRect();
+		const cardBounds = card.getBoundingClientRect();
+		const desiredScroll = galleryRow.scrollLeft + cardBounds.left + cardBounds.width / 2 - rowBounds.left - galleryRow.clientWidth / 2;
+		const maxScroll = Math.max(0, galleryRow.scrollWidth - galleryRow.clientWidth);
+		galleryRow.scrollTo({
+			left: Math.max(0, Math.min(maxScroll, desiredScroll)),
+			behavior: smooth && !window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto',
+		});
+	}
+	function moveGallery(direction) {
+		if (!galleryRow || galleryCards.length === 0) return;
+		const rowBounds = galleryRow.getBoundingClientRect();
+		const rowCenter = rowBounds.left + galleryRow.clientWidth / 2;
+		const currentIndex = galleryCards.reduce((nearestIndex, card, index) => {
+			const bounds = card.getBoundingClientRect();
+			const nearestBounds = galleryCards[nearestIndex].getBoundingClientRect();
+			return Math.abs(bounds.left + bounds.width / 2 - rowCenter) < Math.abs(nearestBounds.left + nearestBounds.width / 2 - rowCenter)
+				? index
+				: nearestIndex;
+		}, 0);
+		const targetIndex = Math.max(0, Math.min(galleryCards.length - 1, currentIndex + direction));
+		scrollGalleryToCard(galleryCards[targetIndex]);
+	}
+	previousGalleryButton?.addEventListener('click', () => moveGallery(-1));
+	nextGalleryButton?.addEventListener('click', () => moveGallery(1));
+	galleryRow?.addEventListener('scroll', updateGalleryArrows, { passive: true });
+	window.addEventListener('resize', updateGalleryArrows);
+	window.requestAnimationFrame(() => {
+		scrollGalleryToCard(galleryCards[0], false);
+		updateGalleryArrows();
 	});
 
 	function closeMemoryModal() {
