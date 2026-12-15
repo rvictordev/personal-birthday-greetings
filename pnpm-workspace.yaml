@@ -1,0 +1,14 @@
+packages:
+  - cms
+  - web
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@payloadcms/db-sqlite@3.96.0'
+  - '@payloadcms/drizzle@3.96.0'
+  - '@payloadcms/graphql@3.96.0'
+  - '@payloadcms/next@3.96.0'
+  - '@payloadcms/richtext-lexical@3.96.0'
+  - '@payloadcms/translations@3.96.0'
+  - '@payloadcms/ui@3.96.0'
+  - payload@3.96.0

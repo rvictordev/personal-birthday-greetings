@@ -1,0 +1,447 @@
+---
+import '../styles/birthday-experience.css';
+---
+
+<div class="experience" id="experience">
+	<div class="experience__wash" aria-hidden="true"></div>
+	<div class="particle-field" id="particles" aria-hidden="true"></div>
+
+	<main>
+		<section class="scene scene--greeting is-active" data-title="The greeting" aria-labelledby="greeting-title">
+			<div class="scene__inner">
+				<p class="eyebrow">A tiny celebration, made with love</p>
+				<h1 class="display-heading hero-title" id="greeting-title" tabindex="-1">
+					For someone<br /> <span class="script-accent">wonderfully you.</span>
+				</h1>
+				<p class="lead">
+					A little garden of memories, kind words, and tiny surprises.<br />
+					All of it is here to celebrate you.
+				</p>
+				<div class="actions">
+					<button class="button button--primary" type="button" data-continue>
+						Step inside <span aria-hidden="true">↗</span>
+					</button>
+				</div>
+				<img class="hero-bouquet" src="/images/rose-bouquet.png" alt="" aria-hidden="true" />
+			</div>
+			<div class="scene__footer" aria-hidden="true">made especially for you</div>
+		</section>
+
+		<section class="scene" data-title="Little things" data-interaction-mode="all" data-interaction-label="keepsakes" aria-labelledby="memories-title">
+			<div class="scene__inner">
+				<p class="eyebrow">A few things I hope you never forget</p>
+				<h2 class="scene-title" id="memories-title" tabindex="-1">Little things that make you <span class="script-accent">you.</span></h2>
+				<p class="lead">Tap each little keepsake. There's a thought tucked inside.</p>
+				<div class="memory-grid">
+					<button class="memory-card" type="button" data-memory="Your joy is contagious. I love how you can find a reason to dance, wherever you are. Never lose that little spark." data-interaction="keepsake">
+						<span class="emoji-asset" aria-hidden="true">🌷</span>
+						<strong>Your joy</strong><small>tap to discover</small>
+					</button>
+					<button class="memory-card" type="button" data-memory="You are stronger than you sometimes realize. I've seen how you keep going, even when things feel difficult. I hope you see that strength in yourself, too." data-interaction="keepsake">
+						<span class="emoji-asset" aria-hidden="true">✨</span>
+						<strong>Your strength</strong><small>tap to discover</small>
+					</button>
+					<button class="memory-card" type="button" data-memory="The way you care, notice the little things, and give your attention to what you love is one of the many reasons you're so special to me." data-interaction="keepsake">
+						<span class="emoji-asset" aria-hidden="true">💖</span>
+						<strong>Your heart</strong><small>tap to discover</small>
+					</button>
+				</div>
+				<div class="actions"><button class="button button--primary" type="button" data-continue disabled aria-describedby="keepsake-progress">Continue to our gallery <span aria-hidden="true">→</span></button></div>
+				<p class="interaction-status" id="keepsake-progress" data-interaction-status aria-live="polite">Open each keepsake to continue.</p>
+			</div>
+			<div class="scene__footer" aria-hidden="true">three little reminders</div>
+		</section>
+
+		<section class="scene" data-title="Our gallery" data-interaction-mode="all" data-interaction-label="moments" aria-labelledby="gallery-title">
+			<div class="scene__inner">
+				<p class="eyebrow">Collected moments, kept close</p>
+				<h2 class="scene-title" id="gallery-title" tabindex="-1">A gallery of <span class="script-accent">us.</span></h2>
+				<p class="lead">A few little frames for the moments worth keeping.<br />Tap a frame to see its note.</p>
+				<div class="photo-row">
+					<button class="photo-card" type="button" data-memory="Good food, and the kind of company that makes every evening special." data-title="A Lovely Evening" data-image="/images/a-lovely-evening.webp" data-photo-alt="Dinner date together" data-interaction="moment">
+						<span class="photo-card__art" aria-hidden="true">🍽️</span>
+						<span class="photo-card__caption">A Lovely Evening</span>
+					</button>
+					<button class="photo-card" type="button" data-memory="Every journey feels a little more exciting when I get to share it with you." data-title="Off We Go" data-image="/images/off-we-go.webp" data-photo-alt="At the airport, ready to go" data-interaction="moment">
+						<span class="photo-card__art" aria-hidden="true">✈️</span>
+						<span class="photo-card__caption">Off We Go</span>
+					</button>
+					<button class="photo-card" type="button" data-memory="A short drive, a new place, and another little memory to keep." data-title="Little Escapes" data-image="/images/little-escapes.webp" data-photo-alt="Our little escape to Camp Sabros" data-interaction="moment">
+						<span class="photo-card__art" aria-hidden="true">⛰️</span>
+						<span class="photo-card__caption">Little Escapes</span>
+					</button>
+					<button class="photo-card" type="button" data-memory="Some places are worth the distance, especially when we get to explore them together." data-title="Faraway Days" data-image="/images/faraway-days.webp" data-photo-alt="Together in Bohol" data-interaction="moment">
+						<span class="photo-card__art" aria-hidden="true">🏝️</span>
+						<span class="photo-card__caption">Faraway Days</span>
+					</button>
+					<button class="photo-card" type="button" data-memory="A few silly poses, genuine smiles, and snapshots of my favorite person." data-title="Silly Little Us" data-image="/images/silly-little-us.webp" data-photo-alt="One photo of us together inside the photo booth" data-interaction="moment">
+						<span class="photo-card__art" aria-hidden="true">📸</span>
+						<span class="photo-card__caption">Silly Little Us</span>
+					</button>
+				</div>
+				<div class="actions"><button class="button button--primary" type="button" data-continue disabled aria-describedby="gallery-progress">Continue to my letter <span aria-hidden="true">→</span></button></div>
+				<p class="interaction-status" id="gallery-progress" data-interaction-status aria-live="polite">View each moment to continue.</p>
+			</div>
+			<div class="scene__footer" aria-hidden="true">tap a photograph</div>
+		</section>
+
+		<section class="scene" data-title="A letter" data-interaction-mode="any" data-interaction-label="letter" aria-labelledby="letter-title">
+			<div class="scene__inner">
+				<p class="eyebrow">A little something from me to you</p>
+				<h2 class="scene-title" id="letter-title" tabindex="-1">One tiny <span class="script-accent">letter.</span></h2>
+				<p class="lead">There's no perfect way to fit everything I want to say into words.<br />But here's a little start.</p>
+				<div class="letter-wrap">
+					<button class="envelope" id="envelope" type="button" aria-label="Open the letter" data-interaction="letter">
+						<span class="envelope__flap"></span><span class="envelope__seal" aria-hidden="true">♡</span>
+					</button>
+					<div class="letter-note" id="letter-note" aria-live="polite" aria-hidden="true">
+						<h3>To my favorite person,</h3>
+						<p>Happy birthday, love. I hope this new year brings you gentle days, brave beginnings, and countless reasons to smile. Keep being wonderfully you. I'm always cheering for you.</p>
+					</div>
+					<div class="letter-confetti" id="letter-confetti" aria-hidden="true"></div>
+				</div>
+				<div class="actions"><button class="button button--secondary" id="open-letter" type="button" data-interaction="letter">Open my letter ♡</button></div>
+				<div class="actions"><button class="button button--primary" type="button" data-continue disabled aria-describedby="letter-progress">Continue to your wish <span aria-hidden="true">→</span></button></div>
+				<p class="interaction-status" id="letter-progress" data-interaction-status aria-live="polite">Open the letter to continue.</p>
+			</div>
+		</section>
+
+		<section class="scene" data-title="Birthday wish" aria-labelledby="wish-title">
+			<div class="memory-ribbon" aria-hidden="true">
+				<div class="memory-ribbon__track">
+					<div class="memory-ribbon__set">
+						<figure><img src="/images/a-lovely-evening.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/off-we-go.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/little-escapes.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/faraway-days.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/silly-little-us.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-1.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-2.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-3.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-4.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-5.webp" alt="" loading="lazy" decoding="async" /></figure>
+					</div>
+					<div class="memory-ribbon__set" aria-hidden="true">
+						<figure><img src="/images/a-lovely-evening.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/off-we-go.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/little-escapes.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/faraway-days.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/silly-little-us.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-1.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-2.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-3.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-4.webp" alt="" loading="lazy" decoding="async" /></figure>
+						<figure><img src="/images/image-5.webp" alt="" loading="lazy" decoding="async" /></figure>
+					</div>
+				</div>
+			</div>
+			<div class="scene__inner">
+				<p class="eyebrow">And one last wish</p>
+				<h2 class="scene-title" id="wish-title" tabindex="-1">May your days bloom <span class="script-accent">beautifully.</span></h2>
+				<div class="wish-orbit" aria-hidden="true">
+					<span class="wish-flower" aria-hidden="true">🌸</span>
+				</div>
+				<p class="lead">I hope you feel celebrated today and every day.<br />Thank you for being exactly who you are.</p>
+				<div class="actions">
+					<button class="button button--primary" id="celebrate" type="button">Send a little sparkle ✦</button>
+					<button class="button button--ghost" type="button" data-go="0">Start again</button>
+				</div>
+			</div>
+			<div class="scene__footer" aria-hidden="true">with all my love</div>
+		</section>
+	</main>
+
+	<nav class="stepper" aria-label="Birthday experience steps">
+		<ol class="stepper__list">
+			<li><button class="stepper__button is-current" type="button" data-step-target="0" aria-current="step" aria-label="Step 1 of 5: The greeting, current"><span class="stepper__marker" aria-hidden="true">1</span><span class="stepper__label">The greeting</span></button></li>
+			<li><button class="stepper__button is-locked" type="button" data-step-target="1" disabled aria-label="Step 2 of 5: Little things, locked"><span class="stepper__marker" aria-hidden="true">2</span><span class="stepper__label">Little things</span></button></li>
+			<li><button class="stepper__button is-locked" type="button" data-step-target="2" disabled aria-label="Step 3 of 5: Our gallery, locked"><span class="stepper__marker" aria-hidden="true">3</span><span class="stepper__label">Our gallery</span></button></li>
+			<li><button class="stepper__button is-locked" type="button" data-step-target="3" disabled aria-label="Step 4 of 5: A letter, locked"><span class="stepper__marker" aria-hidden="true">4</span><span class="stepper__label">A letter</span></button></li>
+			<li><button class="stepper__button is-locked" type="button" data-step-target="4" disabled aria-label="Step 5 of 5: Birthday wish, locked"><span class="stepper__marker" aria-hidden="true">5</span><span class="stepper__label">Birthday wish</span></button></li>
+		</ol>
+		<p class="stepper__current-label" id="stepper-current" aria-live="polite">The greeting</p>
+	</nav>
+
+	<button class="music-toggle" id="music-toggle" type="button" aria-pressed="false">♫ <span>Music: off</span></button>
+	<div class="modal" id="memory-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+		<div class="modal__card modal__card--polaroid">
+			<button class="modal__dismiss" id="close-modal" type="button" aria-label="Close popup">×</button>
+			<span class="modal__icon" id="modal-icon" aria-hidden="true">🌷</span>
+			<p class="modal__eyebrow" id="modal-eyebrow">A little something for you</p>
+			<div class="modal__photo" id="modal-photo"></div>
+			<h2 id="modal-title">Just because</h2>
+			<p class="modal__subtitle" id="modal-subtitle">A small reminder, from my heart.</p>
+			<hr class="modal__divider" />
+			<p id="modal-message"></p>
+			<p class="modal__signoff" id="modal-signoff">always keep shining ♡</p>
+		</div>
+	</div>
+</div>
+
+<script>
+	const scenes = [...document.querySelectorAll('.scene')];
+	const memoryModal = document.querySelector('#memory-modal');
+	const modalMessage = document.querySelector('#modal-message');
+	const modalTitle = document.querySelector('#modal-title');
+	const modalEyebrow = document.querySelector('#modal-eyebrow');
+	const modalIcon = document.querySelector('#modal-icon');
+	const modalSubtitle = document.querySelector('#modal-subtitle');
+	const modalSignoff = document.querySelector('#modal-signoff');
+	const modalPhoto = document.querySelector('#modal-photo');
+	let memoryTrigger = null;
+	let activeScene = 0;
+	let highestUnlockedScene = 0;
+	const stepButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-step-target]')];
+	const stepperCurrent = document.querySelector('#stepper-current');
+
+	function updateSceneInteractions(scene) {
+		const mode = scene.dataset.interactionMode;
+		if (!mode) return true;
+
+		const controls = [...scene.querySelectorAll('[data-interaction]')];
+		const completedCount = controls.filter((control) => control.dataset.interacted === 'true').length;
+		const isComplete = mode === 'any' ? completedCount > 0 : controls.length > 0 && completedCount === controls.length;
+		const continueButton = scene.querySelector('[data-continue]');
+		const status = scene.querySelector('[data-interaction-status]');
+		const label = scene.dataset.interactionLabel ?? 'items';
+
+		if (continueButton) continueButton.disabled = !isComplete;
+		if (status) {
+			status.textContent = mode === 'any'
+				? isComplete ? 'The letter is open. You can continue.' : 'Open the letter to continue.'
+				: isComplete
+					? `All ${label} opened. You can continue.`
+					: `${completedCount} of ${controls.length} ${label} opened. Open all to continue.`;
+		}
+
+		return isComplete;
+	}
+
+	function completeInteraction(control) {
+		if (control.dataset.interacted === 'true') return;
+		control.dataset.interacted = 'true';
+		control.classList.add('is-interacted');
+		const hint = control.querySelector('small');
+		if (hint) hint.textContent = 'opened';
+		const scene = control.closest('.scene');
+		if (scene) updateSceneInteractions(scene);
+	}
+
+	function showScene(index) {
+		const nextScene = Math.max(0, Math.min(scenes.length - 1, index));
+		if (nextScene > highestUnlockedScene) return;
+		scenes[activeScene]?.classList.remove('is-active');
+		activeScene = nextScene;
+		scenes[activeScene]?.classList.add('is-active');
+		if (scenes[activeScene]) updateSceneInteractions(scenes[activeScene]);
+		stepButtons.forEach((button, stepIndex) => {
+			const unlocked = stepIndex <= highestUnlockedScene;
+			button.disabled = !unlocked;
+			button.classList.toggle('is-locked', !unlocked);
+			button.classList.toggle('is-complete', stepIndex < highestUnlockedScene);
+			button.classList.toggle('is-current', stepIndex === activeScene);
+			if (stepIndex === activeScene) {
+				button.setAttribute('aria-current', 'step');
+				button.setAttribute('aria-label', `Step ${stepIndex + 1} of ${scenes.length}: ${scenes[stepIndex].dataset.title}, current`);
+			} else {
+				button.removeAttribute('aria-current');
+			button.setAttribute('aria-label', unlocked
+					? `Step ${stepIndex + 1} of ${scenes.length}: ${scenes[stepIndex].dataset.title}${stepIndex < highestUnlockedScene ? ', completed' : ''}`
+					: `Step ${stepIndex + 1} of ${scenes.length}: ${scenes[stepIndex].dataset.title}, locked`);
+			}
+		});
+		if (stepperCurrent) stepperCurrent.textContent = scenes[activeScene].dataset.title ?? '';
+		const heading = scenes[activeScene]?.querySelector<HTMLElement>('h1, h2');
+		window.setTimeout(() => {
+			if (activeScene !== nextScene) return;
+			heading?.focus({ preventScroll: true });
+			const experience = document.querySelector('.experience');
+			if (experience) experience.scrollTop = 0;
+		}, 600);
+	}
+
+	document.querySelectorAll('[data-go]').forEach((button) => {
+		button.addEventListener('click', () => showScene(Number(button.dataset.go)));
+	});
+
+	stepButtons.forEach((button) => {
+		button.addEventListener('click', () => showScene(Number(button.dataset.stepTarget)));
+	});
+
+	document.querySelectorAll('[data-continue]').forEach((button) => {
+		button.addEventListener('click', () => {
+			highestUnlockedScene = Math.max(highestUnlockedScene, activeScene + 1);
+			showScene(activeScene + 1);
+		});
+	});
+
+	document.querySelectorAll('[data-memory]').forEach((button) => {
+		button.addEventListener('click', () => {
+			if (button instanceof HTMLButtonElement) {
+				memoryTrigger = button;
+				completeInteraction(button);
+			}
+			if (modalMessage) modalMessage.textContent = button.dataset.memory ?? '';
+			if (button.classList.contains('photo-card')) {
+				memoryModal?.classList.remove('is-letter');
+				if (modalTitle) modalTitle.textContent = button.dataset.title ?? 'A little memory';
+				if (modalPhoto) {
+					modalPhoto.replaceChildren();
+					const image = document.createElement('img');
+					image.src = button.dataset.image ?? '';
+					image.alt = button.dataset.photoAlt ?? '';
+					image.decoding = 'async';
+					image.fetchPriority = 'high';
+					image.className = 'is-loading';
+					image.addEventListener('load', () => image.classList.remove('is-loading'), { once: true });
+					image.addEventListener('error', () => image.classList.add('is-error'), { once: true });
+					modalPhoto.append(image);
+				}
+				memoryModal?.classList.add('is-polaroid');
+			} else {
+				memoryModal?.classList.remove('is-polaroid');
+				memoryModal?.classList.add('is-letter');
+				modalPhoto?.replaceChildren();
+				if (modalTitle) modalTitle.textContent = button.querySelector('strong')?.textContent ?? 'A little reminder';
+				if (modalEyebrow) modalEyebrow.textContent = 'A little something for you';
+				if (modalIcon) modalIcon.textContent = button.querySelector('.emoji-asset')?.textContent ?? '🌷';
+				if (modalSubtitle) modalSubtitle.textContent = button.dataset.subtitle ?? 'A small reminder, from my heart.';
+				if (modalSignoff) modalSignoff.textContent = 'always keep shining ♡';
+			}
+			if (button.classList.contains('photo-card') && modalEyebrow) modalEyebrow.textContent = 'A moment to keep';
+			memoryModal?.classList.add('is-open');
+			document.querySelector('#close-modal')?.focus();
+		});
+	});
+
+	function closeMemoryModal() {
+		memoryModal?.classList.remove('is-open');
+		memoryTrigger?.focus({ preventScroll: true });
+	}
+
+	document.querySelector('#close-modal')?.addEventListener('click', closeMemoryModal);
+	memoryModal?.addEventListener('click', (event) => {
+		if (event.target === memoryModal) closeMemoryModal();
+	});
+
+	const envelope = document.querySelector<HTMLButtonElement>('#envelope');
+	const letterNote = document.querySelector('#letter-note');
+	const letterConfetti = document.querySelector('#letter-confetti');
+	const openLetterButton = document.querySelector<HTMLButtonElement>('#open-letter');
+	let letterHasOpened = false;
+	function burstLetterConfetti() {
+		if (!letterConfetti || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const colors = ['#35634a', '#e88fb5', '#cf5f8f', '#f3f1e9', '#c9a86a'];
+		for (let index = 0; index < 28; index += 1) {
+			const piece = document.createElement('i');
+			piece.className = 'letter-confetti__piece';
+			piece.style.backgroundColor = colors[index % colors.length];
+			piece.style.left = `${49 + Math.random() * 2}%`;
+			piece.style.top = `${34 + Math.random() * 3}%`;
+			letterConfetti.append(piece);
+			const angle = Math.PI + (Math.PI * index) / 27 + (Math.random() - 0.5) * 0.16;
+			const distance = 170 + Math.random() * 120;
+			const driftX = Math.cos(angle) * distance;
+			const driftY = Math.sin(angle) * distance + 165 + Math.random() * 65;
+			const rotation = 360 + Math.random() * 720;
+			piece.animate([
+				{ opacity: 0, transform: 'translate(-50%, -50%) scale(.35) rotate(0deg)' },
+				{ opacity: 1, transform: 'translate(-50%, -50%) scale(1) rotate(100deg)', offset: 0.1 },
+				{ opacity: 1, transform: `translate(calc(-50% + ${driftX * 0.55}px), calc(-50% + ${Math.sin(angle) * distance * 0.55 + 30}px)) scale(.95) rotate(${rotation * 0.45}deg)`, offset: 0.42 },
+				{ opacity: 0.95, transform: `translate(calc(-50% + ${driftX * 0.82}px), calc(-50% + ${Math.sin(angle) * distance * 0.82 + 105}px)) scale(.82) rotate(${rotation * 0.78}deg)`, offset: 0.72 },
+				{ opacity: 0, transform: `translate(calc(-50% + ${driftX}px), calc(-50% + ${driftY}px)) scale(.55) rotate(${rotation}deg)` },
+			], { duration: 2500 + Math.random() * 600, easing: 'cubic-bezier(.18,.65,.35,1)' }).onfinish = () => piece.remove();
+		}
+	}
+	function openLetter(control) {
+		if (letterHasOpened) return;
+		letterHasOpened = true;
+		envelope?.classList.add('is-open');
+		letterNote?.classList.add('is-visible');
+		letterNote?.setAttribute('aria-hidden', 'false');
+		if (envelope) envelope.setAttribute('aria-label', 'Letter opened');
+		if (openLetterButton) openLetterButton.hidden = true;
+		burstLetterConfetti();
+		if (control instanceof HTMLButtonElement) completeInteraction(control);
+	}
+
+	envelope?.addEventListener('click', () => openLetter(envelope));
+	openLetterButton?.addEventListener('click', () => openLetter(openLetterButton));
+
+	document.querySelector('#celebrate')?.addEventListener('click', () => {
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const particleField = document.querySelector('#particles');
+		if (!particleField) return;
+
+		for (let i = 0; i < 28; i += 1) {
+			const particle = document.createElement('i');
+			particle.className = 'particle';
+			particle.style.left = `${15 + Math.random() * 70}%`;
+			particle.style.top = `${15 + Math.random() * 65}%`;
+			particle.style.animation = 'none';
+			particleField.append(particle);
+			particle.animate(
+				[
+					{ transform: 'translateY(0) scale(.5)', opacity: 0 },
+					{ transform: `translate(${(Math.random() - 0.5) * 100}px, ${(Math.random() - 0.5) * 100}px) scale(1.5)`, opacity: 1 },
+					{ transform: `translate(${(Math.random() - 0.5) * 150}px, -100px) scale(.2)`, opacity: 0 },
+				],
+				{ duration: 1800, easing: 'ease-out' },
+			).onfinish = () => particle.remove();
+		}
+	});
+
+	const musicToggle = document.querySelector<HTMLButtonElement>('#music-toggle');
+	const musicLabel = musicToggle?.querySelector('span');
+	const birthdayMusic = new Audio('/audio/ABBA%20-%20Dancing%20Queen%20(1976)%20%20Instrumental.mp3');
+	birthdayMusic.loop = true;
+	birthdayMusic.preload = 'none';
+
+	function updateMusicToggle(isPlaying) {
+		musicToggle?.setAttribute('aria-pressed', String(isPlaying));
+		if (musicLabel) musicLabel.textContent = isPlaying ? 'Music: on' : 'Music: off';
+	}
+
+	birthdayMusic.addEventListener('play', () => updateMusicToggle(true));
+	birthdayMusic.addEventListener('pause', () => updateMusicToggle(false));
+	birthdayMusic.addEventListener('ended', () => updateMusicToggle(false));
+	birthdayMusic.addEventListener('error', () => {
+		updateMusicToggle(false);
+		if (musicLabel) musicLabel.textContent = 'Music unavailable';
+	});
+
+	musicToggle?.addEventListener('click', async () => {
+		if (birthdayMusic.paused) {
+			try {
+				await birthdayMusic.play();
+			} catch {
+				updateMusicToggle(false);
+				if (musicLabel) musicLabel.textContent = 'Music unavailable';
+			}
+		} else {
+			birthdayMusic.pause();
+		}
+	});
+
+	document.addEventListener('keydown', (event) => {
+		if (memoryModal?.classList.contains('is-open')) {
+			if (event.key === 'Escape') closeMemoryModal();
+			return;
+		}
+		if (event.key === 'ArrowRight') showScene(Math.min(activeScene + 1, highestUnlockedScene));
+		if (event.key === 'ArrowLeft') showScene(activeScene - 1);
+	});
+
+	const particleField = document.querySelector('#particles');
+	if (particleField) {
+		for (let i = 0; i < 24; i += 1) {
+			const particle = document.createElement('i');
+			particle.className = 'particle';
+			particle.style.left = `${Math.random() * 100}%`;
+			particle.style.top = `${Math.random() * 100}%`;
+			particle.style.setProperty('--duration', `${7 + Math.random() * 9}s`);
+			particle.style.animationDelay = `${-Math.random() * 10}s`;
+			particleField.append(particle);
+		}
+	}
+</script>
