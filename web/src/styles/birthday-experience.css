@@ -489,6 +489,7 @@
 
 .modal.is-open { display: grid; animation: modal-scrim-in 220ms ease-out both; }
 .modal__card {
+	position: relative;
 	width: min(100%, 420px);
 	padding: 35px 28px;
 	border: 1px solid rgb(53 99 74 / 18%);
@@ -520,11 +521,11 @@
 .modal.is-letter .modal__signoff { display: block; margin: 18px 0 0; color: #b47e86; font: italic 0.9rem/1.5 var(--font-display); }
 .modal.is-letter .modal__dismiss { top: 8px; right: 10px; }
 .modal.is-letter .modal__signoff { padding-top: 4px; }
-.modal__card--polaroid { width: min(100%, 390px); padding: 18px 18px 24px; border-radius: 3px; background: #fffdf7; box-shadow: 0 24px 70px rgb(32 35 31 / 24%); }
-.modal.is-polaroid .modal__dismiss { top: 4px; right: 5px; }
+.modal__card--polaroid { display: flex; width: min(100%, 390px); max-width: 100%; flex-direction: column; align-items: center; overflow: hidden; padding: 50px 18px 24px; border-radius: 3px; background: #fffdf7; box-shadow: 0 24px 70px rgb(32 35 31 / 24%); }
+.modal.is-polaroid .modal__dismiss { top: 8px; right: 8px; }
 .modal.is-polaroid .modal__icon, .modal.is-polaroid .modal__subtitle, .modal.is-polaroid .modal__divider, .modal.is-polaroid .modal__signoff { display: none; }
-.modal__photo { display: grid; aspect-ratio: 4 / 3; place-items: center; margin-bottom: 16px; background: var(--color-green-wash); font: 5rem/1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
-.modal__photo img { width: 100%; height: 100%; object-fit: cover; opacity: 1; transition: opacity 180ms ease; }
+.modal__photo { display: grid; width: min(100%, 250px); min-width: 0; aspect-ratio: 4 / 5; place-items: center; overflow: hidden; margin: 0 auto 16px; background: var(--color-green-wash); font: 5rem/1 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif; }
+.modal__photo img { display: block; width: 100%; min-width: 0; max-width: 100%; height: 100%; min-height: 0; object-fit: contain; opacity: 1; transition: opacity 180ms ease; }
 .modal__photo img.is-loading { opacity: 0; }
 .modal__photo img.is-error { display: none; }
 .modal.is-polaroid .modal__card h2 { margin-bottom: 8px; font-size: 1.8rem; }
@@ -571,33 +572,41 @@
 @media (max-width: 767px) {
 	.scene { display: grid; place-items: safe center; overflow-y: auto; overscroll-behavior: contain; padding: 70px 18px 58px; }
 	.scene__inner { width: 100%; margin: auto; }
+	.display-heading { font-size: clamp(2.55rem, 8vw, 3.7rem); }
+	.scene-title { font-size: clamp(2.05rem, 7vw, 2.7rem); }
 	.scene--greeting { display: flex; overflow: hidden; align-items: center; padding: 76px 18px 46px; }
 	.scene--greeting .scene__inner { margin: auto; }
 	.scene--greeting .hero-title { margin-bottom: 16px; }
 	.scene--greeting .eyebrow { margin-bottom: 12px; }
 	.scene--greeting .actions { margin-top: 20px; }
 	.hero-bouquet { position: relative; right: auto; bottom: auto; display: block; width: min(78vw, 310px); height: clamp(150px, 24vh, 205px); max-width: 100%; margin: 14px auto 0; object-fit: contain; object-position: center bottom; transform: none; -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 8%) 16%, #000 40%); mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 8%) 16%, #000 40%); }
-	.memory-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 18px; }
-	.memory-card { min-height: clamp(100px, 14vh, 126px); gap: 9px; padding: 12px 6px; border-radius: 15px; }
-	.memory-card:nth-child(2) { transform: translateY(7px); }
+	.memory-grid { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; gap: 12px; max-width: 100%; margin-top: 16px; }
+	.memory-card { min-height: clamp(104px, 15vh, 122px); gap: 9px; padding: 12px 6px; border-radius: 15px; }
+	.memory-card:last-child { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
+	.memory-card:nth-child(2) { transform: translateY(0px); }
 	.memory-card:hover { transform: translateY(-3px) rotate(-1deg); }
-	.memory-card:nth-child(2):hover { transform: translateY(3px) rotate(1deg); }
-	.memory-card .emoji-asset { font-size: 2rem; }
+	.memory-card:nth-child(2):hover { transform: translateY(0px) rotate(0deg); }
+	.memory-card .emoji-asset { font-size: 1.9rem; }
 	.memory-card strong { font-size: clamp(0.8rem, 3.6vw, 1rem); line-height: 1.1; }
 	.memory-card small { font-size: clamp(0.43rem, 1.8vw, 0.55rem); letter-spacing: 0.08em; }
 	.scene[data-title="Little things"] .eyebrow { margin-bottom: 10px; }
-	.scene[data-title="Little things"] .scene-title { font-size: clamp(2.2rem, 9vw, 2.8rem); }
+	.scene[data-title="Little things"] .scene-title { font-size: clamp(1.95rem, 7.5vw, 2.4rem); }
 	.scene[data-title="Little things"] .lead { font-size: 0.84rem; line-height: 1.55; }
 	.scene[data-title="Little things"] .actions { margin-top: 20px; }
-	.photo-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; width: min(100%, 420px); margin-top: 17px; }
-	.photo-card { height: clamp(112px, 16vh, 144px); aspect-ratio: auto; padding: 6px 6px 25px; }
+	.photo-row { grid-template-columns: repeat(2, minmax(0, 150px)); justify-content: center; gap: 10px 12px; width: min(100%, 312px); margin-top: 17px; }
+	.photo-card { width: 100%; height: clamp(136px, 19vh, 174px); aspect-ratio: auto; padding: 7px 7px 28px; }
 	.photo-card:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 6px); justify-self: center; }
-	.photo-card__caption { font-size: clamp(0.6rem, 2.8vw, 0.75rem); }
+	.photo-card__caption { font-size: clamp(0.62rem, 2.8vw, 0.75rem); }
 	.photo-card__art--placeholder { padding: 4px; font-size: clamp(0.6rem, 2.6vw, 0.78rem); }
 	.scene[data-title="Our gallery"] .eyebrow { margin-bottom: 10px; }
-	.scene[data-title="Our gallery"] .scene-title { font-size: clamp(2.25rem, 9vw, 2.85rem); }
+	.scene[data-title="Our gallery"] .scene-title { font-size: clamp(2rem, 7.5vw, 2.45rem); }
 	.scene[data-title="Our gallery"] .lead { font-size: 0.82rem; line-height: 1.5; }
 	.scene[data-title="Our gallery"] .actions { margin-top: 23px; }
+	.modal__card--polaroid { width: min(100%, 330px); padding: 48px 15px 20px; }
+	.modal.is-polaroid .modal__photo { width: min(250px, 100%); height: clamp(205px, 30vh, 245px); max-height: 245px; aspect-ratio: auto; margin: 0 auto 13px; }
+	.modal.is-polaroid .modal__card h2 { margin-bottom: 6px; font-size: 1.45rem; }
+	.modal.is-polaroid #modal-message { max-width: 34ch; margin: 0 auto 13px; font-size: 0.88rem; line-height: 1.55; }
+	.modal.is-polaroid .modal__eyebrow { margin-bottom: 8px; font-size: 0.64rem; }
 	.memory-ribbon { top: 54%; width: min(100%, 640px); height: clamp(140px, 22vh, 190px); }
 	.memory-ribbon__track { animation-duration: 48s; }
 	.memory-ribbon__set { gap: 12px; padding: 10px 6px; }
@@ -624,6 +633,12 @@
 	.music-toggle { bottom: 13px; }
 }
 
+@media (min-width: 768px) and (max-width: 991px) {
+	.scene[data-title="Little things"] .memory-grid { grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; gap: 16px; max-width: 100%; }
+	.scene[data-title="Little things"] .memory-card { min-height: 150px; }
+	.scene[data-title="Little things"] .memory-card:last-child { grid-column: 1 / -1; width: calc(50% - 8px); justify-self: center; }
+}
+
 @media (min-width: 768px) and (max-width: 900px) {
 	.scene__inner { width: calc(100% - 64px); }
 }
@@ -636,7 +651,7 @@
 	.scene[data-title="Little things"] .memory-grid { margin-top: 14px; }
 	.scene[data-title="Little things"] .actions { margin-top: 14px; }
 	.photo-row { gap: 8px 10px; margin-top: 13px; }
-	.photo-card { height: clamp(98px, 15vh, 116px); }
+	.photo-card { height: clamp(126px, 19vh, 148px); }
 	.scene[data-title="Our gallery"] .actions { margin-top: 20px; }
 }
 
