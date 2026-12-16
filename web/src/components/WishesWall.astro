@@ -3,8 +3,8 @@ import '../styles/birthday-wishes.css';
 ---
 
 <main class="wishes" id="wishes-top">
+	<div class="particle-field wishes__particles" id="wishes-particles" aria-hidden="true"></div>
 	<header class="wishes__intro">
-		<a class="wishes__back" href="/" aria-label="Back to the birthday experience"><span aria-hidden="true">←</span> Back to the celebration</a>
 		<h1>A little love from everyone <span aria-hidden="true">♡</span></h1>
 		<p>Sweet words, favorite memories, and little moments from the people who make your life special.</p>
 		<button class="button button--primary" type="button" id="open-wish-form">Leave a little wish <span aria-hidden="true">♡</span></button>
@@ -53,7 +53,8 @@ import '../styles/birthday-wishes.css';
 		<button class="photo-dialog__arrow photo-dialog__arrow--previous" type="button" id="previous-photo" aria-label="Previous photo">‹</button>
 		<figure>
 			<img id="preview-image" alt="" />
-			<figcaption id="preview-caption"></figcaption>
+			<figcaption id="preview-caption" aria-live="polite"></figcaption>
+			<div class="photo-dialog__dots" id="photo-dialog-dots" role="group" aria-label="Choose a photo"></div>
 		</figure>
 		<button class="photo-dialog__arrow photo-dialog__arrow--next" type="button" id="next-photo" aria-label="Next photo">›</button>
 	</div>
@@ -77,10 +78,13 @@ import '../styles/birthday-wishes.css';
 	const feedback = document.querySelector<HTMLElement>('#form-feedback');
 	const countLabel = document.querySelector<HTMLElement>('#photo-count');
 	const submitButton = document.querySelector<HTMLButtonElement>('#submit-wish');
+	const photoDots = document.querySelector<HTMLElement>('#photo-dialog-dots');
+	const celebrationEmojis = ['🎂', '🎉', '🥳', '🎈', '✨', '💐', '🧁', '💖', '🌷', '🎁'];
 	let selectedFiles: File[] = [];
 	let activePhotos: Photo[] = [];
 	let activePhotoIndex = 0;
 	let lastPhotoTrigger: HTMLElement | null = null;
+	let touchStartX: number | null = null;
 	const objectUrls = new Set<string>();
 
 	function photoUrl(photo: Media) {
@@ -93,7 +97,9 @@ import '../styles/birthday-wishes.css';
 		const button = document.createElement('button');
 		button.type = 'button';
 		button.className = 'polaroid';
-		button.setAttribute('aria-label', `Open photo ${index + 1} of ${total}: ${photo.alt}`);
+		if (index >= 3) button.classList.add('polaroid--hidden');
+		const hiddenCount = total - 3;
+		button.setAttribute('aria-label', `Open photo ${index + 1} of ${total}: ${photo.alt}${index === 2 && hiddenCount > 0 ? `, plus ${hiddenCount} more ${hiddenCount === 1 ? 'photo' : 'photos'}` : ''}`);
 		button.style.setProperty('--tilt', ['-4deg', '3deg', '-2deg', '5deg', '-5deg'][index % 5]);
 		const image = document.createElement('img');
 		image.src = photo.url;
@@ -102,8 +108,16 @@ import '../styles/birthday-wishes.css';
 		image.decoding = 'async';
 		const caption = document.createElement('span');
 		caption.className = 'polaroid__caption';
-		caption.textContent = photo.caption || 'a little memory';
+		caption.setAttribute('aria-hidden', 'true');
+		caption.textContent = celebrationEmojis[Math.floor(Math.random() * celebrationEmojis.length)];
 		button.append(image, caption);
+		if (index === 2 && hiddenCount > 0) {
+			const overflow = document.createElement('span');
+			overflow.className = 'polaroid__overflow';
+			overflow.setAttribute('aria-hidden', 'true');
+			overflow.textContent = `+${hiddenCount}`;
+			button.append(overflow);
+		}
 		button.addEventListener('click', () => openPhotoPreview(photo, index, list, button));
 		list.append(button);
 	}
@@ -134,6 +148,27 @@ import '../styles/birthday-wishes.css';
 		const showNavigation = activePhotos.length > 1;
 		document.querySelector<HTMLButtonElement>('#previous-photo')!.hidden = !showNavigation;
 		document.querySelector<HTMLButtonElement>('#next-photo')!.hidden = !showNavigation;
+		if (photoDots) {
+			photoDots.hidden = !showNavigation;
+			if (photoDots.childElementCount !== activePhotos.length) {
+				photoDots.replaceChildren();
+				activePhotos.forEach((_, index) => {
+					const dot = document.createElement('button');
+					dot.type = 'button';
+					dot.className = 'photo-dialog__dot';
+					dot.setAttribute('aria-label', `Show photo ${index + 1} of ${activePhotos.length}`);
+					dot.addEventListener('click', () => {
+						activePhotoIndex = index;
+						showActivePhoto();
+					});
+					photoDots.append(dot);
+				});
+			}
+			[...photoDots.querySelectorAll<HTMLButtonElement>('.photo-dialog__dot')].forEach((dot, index) => {
+				if (index === activePhotoIndex) dot.setAttribute('aria-current', 'true');
+				else dot.removeAttribute('aria-current');
+			});
+		}
 	}
 
 	function movePhoto(direction: number) {
@@ -177,7 +212,7 @@ import '../styles/birthday-wishes.css';
 			: []);
 		if (photos.length) {
 			const collection = document.createElement('div');
-			collection.className = `polaroid-collection polaroid-collection--${Math.min(photos.length, maxPhotos)}`;
+			collection.className = 'polaroid-collection';
 			collection.setAttribute('aria-label', `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} shared by ${wish.name}`);
 			photos.forEach((photo, index) => appendPolaroid(photo, index, photos.length, collection));
 			const meta = document.createElement('p');
@@ -258,6 +293,21 @@ import '../styles/birthday-wishes.css';
 	document.querySelector('#close-photo')?.addEventListener('click', () => closeDialog(photoDialog));
 	document.querySelector('#previous-photo')?.addEventListener('click', () => movePhoto(-1));
 	document.querySelector('#next-photo')?.addEventListener('click', () => movePhoto(1));
+	photoDialog?.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowLeft') movePhoto(-1);
+		if (event.key === 'ArrowRight') movePhoto(1);
+	});
+	const photoStage = photoDialog?.querySelector('figure');
+	photoStage?.addEventListener('pointerdown', (event) => {
+		touchStartX = event.pointerType === 'touch' ? event.clientX : null;
+	});
+	photoStage?.addEventListener('pointerup', (event) => {
+		if (touchStartX === null) return;
+		const distance = event.clientX - touchStartX;
+		if (Math.abs(distance) > 48) movePhoto(distance < 0 ? 1 : -1);
+		touchStartX = null;
+	});
+	photoStage?.addEventListener('pointercancel', () => { touchStartX = null; });
 	photoDialog?.addEventListener('click', (event) => { if (event.target === photoDialog) closeDialog(photoDialog); });
 	photoDialog?.addEventListener('close', () => {
 		document.body.classList.remove('dialog-open');
@@ -336,6 +386,19 @@ import '../styles/birthday-wishes.css';
 			return typeof result.errors?.[0]?.message === 'string' ? result.errors[0].message : fallback;
 		} catch {
 			return fallback;
+		}
+	}
+
+	const particleField = document.querySelector('#wishes-particles');
+	if (particleField) {
+		for (let i = 0; i < 24; i += 1) {
+			const particle = document.createElement('i');
+			particle.className = 'particle';
+			particle.style.left = `${Math.random() * 100}%`;
+			particle.style.top = `${Math.random() * 100}%`;
+			particle.style.setProperty('--duration', `${7 + Math.random() * 9}s`);
+			particle.style.animationDelay = `${-Math.random() * 10}s`;
+			particleField.append(particle);
 		}
 	}
 
