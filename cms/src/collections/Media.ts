@@ -25,6 +25,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    formatOptions: { format: 'webp' },
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     resizeOptions: { width: 2400, height: 2400, fit: 'inside', withoutEnlargement: true },
   },
