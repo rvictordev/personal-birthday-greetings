@@ -682,6 +682,7 @@
 		display: flex;
 		width: 100%;
 		max-width: none;
+		justify-content: flex-start;
 		gap: 16px;
 		margin: 16px 0 0;
 		padding: 18px max(22px, calc(100vw - var(--gallery-card-width) - 22px)) 18px 22px;
@@ -691,7 +692,8 @@
 		scroll-padding-inline: 22px;
 		scroll-snap-type: x mandatory;
 		scrollbar-width: none;
-		scroll-behavior: smooth;
+		/* Programmatic resets use behavior: auto; keep those immediate on entry. */
+		scroll-behavior: auto;
 		-webkit-overflow-scrolling: touch;
 	}
 	.scene[data-title="Our gallery"] .photo-row::-webkit-scrollbar { display: none; }

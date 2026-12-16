@@ -363,10 +363,11 @@ import '../styles/birthday-experience.css';
 	}
 	function scrollGalleryToCard(card, smooth = true) {
 		if (!galleryRow || !card) return;
-		const rowBounds = galleryRow.getBoundingClientRect();
-		const cardBounds = card.getBoundingClientRect();
-		const inset = Number.parseFloat(window.getComputedStyle(galleryRow).scrollPaddingLeft) || 0;
-		const desiredScroll = galleryRow.scrollLeft + cardBounds.left - rowBounds.left - inset;
+		const firstCard = galleryCards[0];
+		if (!firstCard) return;
+		// Use untransformed layout positions so card rotations and scene entrance
+		// animations cannot skew the horizontal offset calculation.
+		const desiredScroll = card.offsetLeft - firstCard.offsetLeft;
 		const maxScroll = Math.max(0, galleryRow.scrollWidth - galleryRow.clientWidth);
 		galleryRow.scrollTo({
 			left: Math.max(0, Math.min(maxScroll, desiredScroll)),
