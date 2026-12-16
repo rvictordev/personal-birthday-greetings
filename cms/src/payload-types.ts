@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'birthday-wishes': BirthdayWish;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'birthday-wishes': BirthdayWishesSelect<false> | BirthdayWishesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -163,6 +165,21 @@ export interface Media {
   focalY?: number | null;
 }
 /**
+ * Visitor wishes are private until approved.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "birthday-wishes".
+ */
+export interface BirthdayWish {
+  id: number;
+  name: string;
+  message: string;
+  photos?: (number | Media)[] | null;
+  status: 'pending' | 'approved' | 'rejected';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -193,6 +210,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'birthday-wishes';
+        value: number | BirthdayWish;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -276,6 +297,18 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "birthday-wishes_select".
+ */
+export interface BirthdayWishesSelect<T extends boolean = true> {
+  name?: T;
+  message?: T;
+  photos?: T;
+  status?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
