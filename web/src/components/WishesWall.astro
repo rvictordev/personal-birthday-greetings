@@ -1,0 +1,344 @@
+---
+import '../styles/birthday-wishes.css';
+---
+
+<main class="wishes" id="wishes-top">
+	<header class="wishes__intro">
+		<a class="wishes__back" href="/" aria-label="Back to the birthday experience"><span aria-hidden="true">←</span> Back to the celebration</a>
+		<h1>A little love from everyone <span aria-hidden="true">♡</span></h1>
+		<p>Sweet words, favorite memories, and little moments from the people who make your life special.</p>
+		<button class="button button--primary" type="button" id="open-wish-form">Leave a little wish <span aria-hidden="true">♡</span></button>
+	</header>
+
+	<section class="wishes__feed" aria-label="Birthday wishes" aria-live="polite" aria-busy="true">
+		<p class="wishes__state" id="feed-state">Gathering the wishes…</p>
+		<div class="wishes__posts" id="wish-posts"></div>
+	</section>
+
+	<footer class="wishes__footer">A growing collection of little memories <span aria-hidden="true">♡</span></footer>
+</main>
+
+<dialog class="wish-dialog" id="wish-form-dialog" aria-labelledby="form-title">
+	<form class="wish-form" id="wish-form">
+		<button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish form">×</button>
+		<p class="eyebrow">A note for someone special</p>
+		<h2 id="form-title">Leave a little wish</h2>
+		<p class="wish-form__intro">Your note will join the wall after a quick review.</p>
+		<label for="wish-name">Your name <span aria-hidden="true">*</span></label>
+		<input id="wish-name" name="name" type="text" maxlength="80" autocomplete="name" required />
+		<label for="wish-message">Your birthday wish <span aria-hidden="true">*</span></label>
+		<textarea id="wish-message" name="message" rows="5" maxlength="2000" required></textarea>
+		<div class="wish-form__honeypot" aria-hidden="true">
+			<label for="wish-website">Leave this field empty</label>
+			<input id="wish-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+		</div>
+		<div class="wish-form__photo-heading">
+			<label for="wish-photos">A few little photos <span>(optional)</span></label>
+			<span id="photo-count">Up to 5</span>
+		</div>
+		<input id="wish-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+		<p class="wish-form__hint">JPG, PNG, or WebP · up to 8 MB each</p>
+		<div class="wish-form__previews" id="photo-previews" aria-label="Selected photo previews"></div>
+		<p class="wish-form__feedback" id="form-feedback" role="status" aria-live="polite"></p>
+		<div class="wish-form__actions">
+			<button class="button button--ghost" type="button" data-close-dialog>Maybe later</button>
+			<button class="button button--primary" type="submit" id="submit-wish">Send my wish ♡</button>
+		</div>
+	</form>
+</dialog>
+
+<dialog class="photo-dialog" id="photo-dialog" aria-label="Photo preview">
+	<div class="photo-dialog__panel">
+		<button class="wish-dialog__close" type="button" id="close-photo" aria-label="Close photo preview">×</button>
+		<button class="photo-dialog__arrow photo-dialog__arrow--previous" type="button" id="previous-photo" aria-label="Previous photo">‹</button>
+		<figure>
+			<img id="preview-image" alt="" />
+			<figcaption id="preview-caption"></figcaption>
+		</figure>
+		<button class="photo-dialog__arrow photo-dialog__arrow--next" type="button" id="next-photo" aria-label="Next photo">›</button>
+	</div>
+</dialog>
+
+<script>
+	type Media = { id: number | string; url?: string | null; alt?: string | null; filename?: string | null };
+	type Wish = { id: number | string; name: string; message: string; createdAt: string; photos?: Array<number | string | Media> | null };
+	type Photo = { url: string; alt: string; caption: string };
+	const maxPhotos = 5;
+	const maxPhotoBytes = 8 * 1024 * 1024;
+	const acceptedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
+	const postList = document.querySelector<HTMLElement>('#wish-posts');
+	const feed = document.querySelector<HTMLElement>('.wishes__feed');
+	const feedState = document.querySelector<HTMLElement>('#feed-state');
+	const formDialog = document.querySelector<HTMLDialogElement>('#wish-form-dialog');
+	const photoDialog = document.querySelector<HTMLDialogElement>('#photo-dialog');
+	const form = document.querySelector<HTMLFormElement>('#wish-form');
+	const fileInput = document.querySelector<HTMLInputElement>('#wish-photos');
+	const previewList = document.querySelector<HTMLElement>('#photo-previews');
+	const feedback = document.querySelector<HTMLElement>('#form-feedback');
+	const countLabel = document.querySelector<HTMLElement>('#photo-count');
+	const submitButton = document.querySelector<HTMLButtonElement>('#submit-wish');
+	let selectedFiles: File[] = [];
+	let activePhotos: Photo[] = [];
+	let activePhotoIndex = 0;
+	let lastPhotoTrigger: HTMLElement | null = null;
+	const objectUrls = new Set<string>();
+
+	function photoUrl(photo: Media) {
+		if (!photo.url) return '';
+		if (photo.url.startsWith('http')) return photo.url;
+		return new URL(photo.url, window.location.origin).toString();
+	}
+
+	function appendPolaroid(photo: Photo, index: number, total: number, list: HTMLElement) {
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'polaroid';
+		button.setAttribute('aria-label', `Open photo ${index + 1} of ${total}: ${photo.alt}`);
+		button.style.setProperty('--tilt', ['-4deg', '3deg', '-2deg', '5deg', '-5deg'][index % 5]);
+		const image = document.createElement('img');
+		image.src = photo.url;
+		image.alt = photo.alt;
+		image.loading = 'lazy';
+		image.decoding = 'async';
+		const caption = document.createElement('span');
+		caption.className = 'polaroid__caption';
+		caption.textContent = photo.caption || 'a little memory';
+		button.append(image, caption);
+		button.addEventListener('click', () => openPhotoPreview(photo, index, list, button));
+		list.append(button);
+	}
+
+	function openPhotoPreview(photo: Photo, index: number, list: HTMLElement, trigger: HTMLElement) {
+		activePhotos = [...list.querySelectorAll<HTMLButtonElement>('.polaroid')].map((button) => ({
+			url: button.querySelector('img')?.src ?? '',
+			alt: button.querySelector('img')?.alt ?? '',
+			caption: button.querySelector('.polaroid__caption')?.textContent ?? '',
+		}));
+		activePhotoIndex = index;
+		lastPhotoTrigger = trigger;
+		if (!activePhotos.length) activePhotos = [photo];
+		showActivePhoto();
+		photoDialog?.showModal();
+		document.body.classList.add('dialog-open');
+		document.querySelector<HTMLButtonElement>('#close-photo')?.focus();
+	}
+
+	function showActivePhoto() {
+		const image = document.querySelector<HTMLImageElement>('#preview-image');
+		const caption = document.querySelector<HTMLElement>('#preview-caption');
+		if (!image || !caption || activePhotos.length === 0) return;
+		const photo = activePhotos[activePhotoIndex];
+		image.src = photo.url;
+		image.alt = photo.alt;
+		caption.textContent = `${photo.caption} · ${activePhotoIndex + 1} of ${activePhotos.length}`;
+		const showNavigation = activePhotos.length > 1;
+		document.querySelector<HTMLButtonElement>('#previous-photo')!.hidden = !showNavigation;
+		document.querySelector<HTMLButtonElement>('#next-photo')!.hidden = !showNavigation;
+	}
+
+	function movePhoto(direction: number) {
+		activePhotoIndex = (activePhotoIndex + direction + activePhotos.length) % activePhotos.length;
+		showActivePhoto();
+	}
+
+	function setFeedState(message: string, isError = false) {
+		if (!feedState) return;
+		feedState.hidden = false;
+		feedState.textContent = message;
+		feedState.classList.toggle('is-error', isError);
+	}
+
+	function renderWish(wish: Wish) {
+		if (!postList) return;
+		const card = document.createElement('article');
+		card.className = 'wish-post';
+		const header = document.createElement('header');
+		header.className = 'wish-post__header';
+		const monogram = document.createElement('span');
+		monogram.className = 'wish-post__monogram';
+		monogram.setAttribute('aria-hidden', 'true');
+		monogram.textContent = Array.from(wish.name.trim())[0]?.toLocaleUpperCase() ?? '♡';
+		const identity = document.createElement('div');
+		identity.className = 'wish-post__identity';
+		const name = document.createElement('h2');
+		name.textContent = wish.name;
+		const time = document.createElement('time');
+		time.dateTime = wish.createdAt;
+		const date = new Date(wish.createdAt);
+		time.textContent = Number.isNaN(date.valueOf()) ? 'A little while ago' : new Intl.DateTimeFormat(undefined, { month: 'long', day: 'numeric', year: 'numeric' }).format(date);
+		identity.append(name, time);
+		header.append(monogram, identity);
+		const message = document.createElement('p');
+		message.className = 'wish-post__message';
+		message.textContent = wish.message;
+		card.append(header, message);
+		const photos = (wish.photos ?? []).flatMap((entry) => typeof entry === 'object' && entry !== null && 'url' in entry
+			? [{ url: photoUrl(entry), alt: entry.alt || `Photo shared by ${wish.name}`, caption: entry.alt || 'a little memory' }]
+			: []);
+		if (photos.length) {
+			const collection = document.createElement('div');
+			collection.className = `polaroid-collection polaroid-collection--${Math.min(photos.length, maxPhotos)}`;
+			collection.setAttribute('aria-label', `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} shared by ${wish.name}`);
+			photos.forEach((photo, index) => appendPolaroid(photo, index, photos.length, collection));
+			const meta = document.createElement('p');
+			meta.className = 'wish-post__meta';
+			meta.textContent = `${photos.length} ${photos.length === 1 ? 'photo' : 'photos'} tucked in`;
+			card.append(collection, meta);
+		}
+		postList.append(card);
+	}
+
+	async function loadWishes() {
+		try {
+			const response = await fetch('/api/birthday-wishes?where[status][equals]=approved&sort=-createdAt&depth=1&limit=100');
+			if (!response.ok) throw new Error('The wishes could not be loaded right now. Please refresh to try again.');
+			const payload = await response.json();
+			const docs = Array.isArray(payload.docs) ? payload.docs as Wish[] : [];
+			if (postList) postList.replaceChildren();
+			if (docs.length === 0) {
+				setFeedState('The first little wish is waiting to be written.');
+			} else {
+				if (feedState) feedState.hidden = true;
+				docs.forEach(renderWish);
+			}
+		} catch (error) {
+			setFeedState(error instanceof Error ? error.message : 'Something went wrong while gathering the wishes.', true);
+		} finally {
+			feed?.setAttribute('aria-busy', 'false');
+		}
+	}
+
+	function renderSelectedPhotos() {
+		if (!previewList || !fileInput) return;
+		objectUrls.forEach((url) => URL.revokeObjectURL(url));
+		objectUrls.clear();
+		previewList.replaceChildren();
+		selectedFiles.forEach((file, index) => {
+			const item = document.createElement('figure');
+			item.className = 'wish-form__preview';
+			const image = document.createElement('img');
+			image.src = URL.createObjectURL(file);
+			objectUrls.add(image.src);
+			image.alt = `Selected photo ${index + 1}: ${file.name}`;
+			const remove = document.createElement('button');
+			remove.type = 'button';
+			remove.className = 'wish-form__remove';
+			remove.setAttribute('aria-label', `Remove ${file.name}`);
+			remove.textContent = '×';
+			remove.addEventListener('click', () => {
+				selectedFiles.splice(index, 1);
+				updateInputFiles();
+				renderSelectedPhotos();
+			});
+			item.append(image, remove);
+			previewList.append(item);
+		});
+		if (countLabel) countLabel.textContent = `${maxPhotos - selectedFiles.length} remaining`;
+		fileInput.disabled = selectedFiles.length >= maxPhotos;
+	}
+
+	function updateInputFiles() {
+		if (!fileInput) return;
+		fileInput.value = '';
+	}
+
+	function closeDialog(dialog: HTMLDialogElement | null) {
+		if (!dialog?.open) return;
+		dialog.close();
+	}
+
+	document.querySelector('#open-wish-form')?.addEventListener('click', () => {
+		if (formDialog && !formDialog.open) formDialog.showModal();
+		document.body.classList.add('dialog-open');
+		document.querySelector<HTMLInputElement>('#wish-name')?.focus();
+	});
+	formDialog?.addEventListener('close', () => document.body.classList.remove('dialog-open'));
+	document.querySelectorAll('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => closeDialog(formDialog)));
+	formDialog?.addEventListener('click', (event) => { if (event.target === formDialog) closeDialog(formDialog); });
+	document.querySelector('#close-photo')?.addEventListener('click', () => closeDialog(photoDialog));
+	document.querySelector('#previous-photo')?.addEventListener('click', () => movePhoto(-1));
+	document.querySelector('#next-photo')?.addEventListener('click', () => movePhoto(1));
+	photoDialog?.addEventListener('click', (event) => { if (event.target === photoDialog) closeDialog(photoDialog); });
+	photoDialog?.addEventListener('close', () => {
+		document.body.classList.remove('dialog-open');
+		lastPhotoTrigger?.focus({ preventScroll: true });
+	});
+	photoDialog?.addEventListener('keydown', (event) => {
+		if (event.key === 'ArrowLeft' && activePhotos.length > 1) movePhoto(-1);
+		if (event.key === 'ArrowRight' && activePhotos.length > 1) movePhoto(1);
+	});
+	fileInput?.addEventListener('change', () => {
+		const incoming = [...(fileInput.files ?? [])];
+		const invalid = incoming.find((file) => !acceptedTypes.has(file.type));
+		const tooLarge = incoming.find((file) => file.size > maxPhotoBytes);
+		if (invalid) feedback!.textContent = `${invalid.name} is not a JPG, PNG, or WebP image. Please choose a supported format.`;
+		else if (tooLarge) feedback!.textContent = `${tooLarge.name} is larger than 8 MB. Please choose a smaller photo.`;
+		else if (selectedFiles.length + incoming.length > maxPhotos) feedback!.textContent = `You can add ${maxPhotos - selectedFiles.length} more ${maxPhotos - selectedFiles.length === 1 ? 'photo' : 'photos'}.`;
+		else {
+			feedback!.textContent = '';
+			selectedFiles.push(...incoming);
+		}
+		updateInputFiles();
+		renderSelectedPhotos();
+	});
+	form?.addEventListener('submit', async (event) => {
+		event.preventDefault();
+		if (!form.reportValidity() || !feedback || !submitButton) return;
+		feedback.classList.remove('is-success');
+		feedback.textContent = '';
+		submitButton.disabled = true;
+		submitButton.textContent = 'Sending your wish…';
+		try {
+			const uploadedPhotos: Array<number | string> = [];
+			for (const [index, file] of selectedFiles.entries()) {
+				const formData = new FormData();
+				formData.append('file', file, file.name);
+				const honeypot = form.elements.namedItem('website');
+				formData.append('website', honeypot instanceof HTMLInputElement ? honeypot.value : '');
+				const sender = form.elements.namedItem('name');
+				const senderName = sender instanceof HTMLInputElement ? sender.value.trim() : 'A friend';
+				formData.append('alt', `${senderName} shared photo ${index + 1}`);
+				const upload = await fetch('/api/media', { method: 'POST', body: formData });
+				if (!upload.ok) throw new Error(await readableError(upload, 'One of the photos could not be uploaded.'));
+				const media = await upload.json();
+				uploadedPhotos.push(media.doc.id);
+			}
+			const name = form.elements.namedItem('name');
+			const message = form.elements.namedItem('message');
+			const response = await fetch('/api/birthday-wishes', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({
+					name: name instanceof HTMLInputElement ? name.value.trim() : '',
+					message: message instanceof HTMLTextAreaElement ? message.value.trim() : '',
+					website: form.elements.namedItem('website') instanceof HTMLInputElement ? (form.elements.namedItem('website') as HTMLInputElement).value.trim() : '',
+					photos: uploadedPhotos,
+				}),
+			});
+			if (!response.ok) throw new Error(await readableError(response, 'Your wish could not be sent. Please try again.'));
+			feedback.classList.add('is-success');
+			feedback.textContent = 'Your wish is on its way to the wall. It will appear after a quick review. ♡';
+			form.reset();
+			selectedFiles = [];
+			renderSelectedPhotos();
+			window.setTimeout(() => closeDialog(formDialog), 2600);
+		} catch (error) {
+			feedback.textContent = error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+		} finally {
+			submitButton.disabled = false;
+			submitButton.textContent = 'Send my wish ♡';
+		}
+	});
+
+	async function readableError(response: Response, fallback: string) {
+		try {
+			const result = await response.json();
+			return typeof result.errors?.[0]?.message === 'string' ? result.errors[0].message : fallback;
+		} catch {
+			return fallback;
+		}
+	}
+
+	window.addEventListener('pagehide', () => objectUrls.forEach((url) => URL.revokeObjectURL(url)), { once: true });
+	void loadWishes();
+</script>

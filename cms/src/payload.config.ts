@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { BirthdayWishes } from './collections/BirthdayWishes'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +19,12 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  collections: [Users, Media, BirthdayWishes],
+  upload: {
+    abortOnLimit: true,
+    limits: { fileSize: 8 * 1024 * 1024 },
+    requestSizeLimit: 42 * 1024 * 1024,
+  },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
