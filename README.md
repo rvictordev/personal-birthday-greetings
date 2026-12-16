@@ -23,6 +23,8 @@ Copy-Item cms/.env.example cms/.env
 
 Set a long, random value for `PAYLOAD_SECRET` in `cms/.env`. The example uses a local SQLite database at `cms/cms.db`.
 
+Public birthday wishes and photo uploads use Upstash rate limits in production. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the CMS environment (the Vercel Upstash integration may provide these automatically). The limits are 3 wishes and 15 photo uploads per hour per IP. Local development skips these limits when the Upstash variables are absent.
+
 Start both apps from the project directory:
 
 ```sh
