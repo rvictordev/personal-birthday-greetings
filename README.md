@@ -25,6 +25,8 @@ Set a long, random value for `PAYLOAD_SECRET` in `cms/.env`. The example uses a 
 
 Public birthday wishes and photo uploads use Upstash rate limits in production. Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the CMS environment, or use the Vercel integration names `UPSTASH_REDIS_PERSONAL_BIRTHDAY_GREETINGS_KV_REST_API_URL` and `UPSTASH_REDIS_PERSONAL_BIRTHDAY_GREETINGS_KV_REST_API_TOKEN`. The token must allow writes; a read-only token cannot run the rate limiter. The limits are 3 wishes and 15 photo uploads per hour per IP. Local development skips these limits when the Upstash variables are absent.
 
+Media uploads use Vercel Blob in production. Create a Blob store for the Vercel project and set its `BLOB_READ_WRITE_TOKEN` environment variable. The Payload adapter stays disabled in local development unless this token is present, so local uploads continue to use the local filesystem.
+
 Start both apps from the project directory:
 
 ```sh

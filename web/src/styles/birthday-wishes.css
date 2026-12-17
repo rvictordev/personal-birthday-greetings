@@ -250,7 +250,8 @@ body:has(.wishes) { overflow: hidden; }
 .photo-dialog::backdrop { background: rgb(24 28 24 / 65%); }
 body.dialog-open { overflow: hidden; }
 
-.wish-form { position: relative; max-height: 90dvh; overflow-y: auto; padding: clamp(1.4rem, 5vw, 2.5rem); }
+.wish-form { position: relative; display: flex; max-height: 90dvh; flex-direction: column; overflow: hidden; padding: 0; }
+.wish-form__content { min-height: 0; flex: 1 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: clamp(1.4rem, 5vw, 2.5rem) clamp(1.4rem, 5vw, 2.5rem) 0.5rem; }
 .wish-dialog__close {
 	position: absolute;
 	top: 0.8rem;
@@ -298,7 +299,7 @@ body.dialog-open { overflow: hidden; }
 .wish-form__remove { position: absolute; top: -0.45rem; right: -0.45rem; width: 1.5rem; height: 1.5rem; border: 0; border-radius: 50%; background: var(--color-ink); color: white; font-size: 1rem; cursor: pointer; }
 .wish-form__feedback { min-height: 1.4rem; margin: 0.75rem 0 0; color: #8a3443; font-size: 0.78rem; line-height: 1.45; }
 .wish-form__feedback.is-success { color: var(--color-green); }
-.wish-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; margin-top: 0.85rem; }
+.wish-form__actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; margin: 0; border-top: 1px solid rgb(53 99 74 / 12%); padding: 0.85rem clamp(1.4rem, 5vw, 2.5rem) clamp(1.4rem, 5vw, 2.5rem); background: var(--wishes-paper); box-shadow: 0 -8px 18px rgb(32 35 31 / 5%); }
 .wish-form__actions .button.is-loading::before {
 	display: inline-block;
 	width: 0.9rem;
