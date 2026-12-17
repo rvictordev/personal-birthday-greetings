@@ -4,5 +4,8 @@
 	"packageManager": "pnpm@11.25.0",
 	"scripts": {
 		"dev": "pnpm --parallel --stream --filter cms --filter web run dev"
+	},
+	"dependencies": {
+		"@payloadcms/storage-vercel-blob": "^3.97.0"
 	}
 }
