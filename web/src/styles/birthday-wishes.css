@@ -299,6 +299,18 @@ body.dialog-open { overflow: hidden; }
 .wish-form__feedback { min-height: 1.4rem; margin: 0.75rem 0 0; color: #8a3443; font-size: 0.78rem; line-height: 1.45; }
 .wish-form__feedback.is-success { color: var(--color-green); }
 .wish-form__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.65rem; margin-top: 0.85rem; }
+.wish-form__actions .button.is-loading::before {
+	display: inline-block;
+	width: 0.9rem;
+	height: 0.9rem;
+	margin-right: 0.5rem;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: 50%;
+	content: '';
+	animation: wish-form-spin 700ms linear infinite;
+}
+@keyframes wish-form-spin { to { transform: rotate(360deg); } }
 
 .photo-dialog { width: min(calc(100% - 1rem), 920px); overflow: visible; background: transparent; box-shadow: none; }
 .photo-dialog__panel { position: relative; display: grid; min-height: min(84dvh, 780px); grid-template-columns: 3rem minmax(0, 1fr) 3rem; grid-template-rows: minmax(0, 1fr) auto; align-items: center; gap: 0.65rem 1rem; padding: 1rem; }
@@ -339,4 +351,5 @@ body.dialog-open { overflow: hidden; }
 	.photo-dialog__dot::before { transition: none; }
 	.wish-post:nth-child(3n + 2),
 	.wish-post:nth-child(3n) { transform: none; }
+	.wish-form__actions .button.is-loading::before { animation: none; border-right-color: currentColor; opacity: 0.55; }
 }

@@ -37,7 +37,7 @@ import '../styles/birthday-wishes.css';
 			<span id="photo-count">Up to 5</span>
 		</div>
 		<input id="wish-photos" name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple />
-		<p class="wish-form__hint">JPG, PNG, or WebP · up to 8 MB each</p>
+		<p class="wish-form__hint">JPG, PNG, or WebP · up to 4 MB each</p>
 		<div class="wish-form__previews" id="photo-previews" aria-label="Selected photo previews"></div>
 		<p class="wish-form__feedback" id="form-feedback" role="status" aria-live="polite"></p>
 		<div class="wish-form__actions">
@@ -65,7 +65,7 @@ import '../styles/birthday-wishes.css';
 	type Wish = { id: number | string; name: string; message: string; createdAt: string; photos?: Array<number | string | Media> | null };
 	type Photo = { url: string; alt: string; caption: string };
 	const maxPhotos = 5;
-	const maxPhotoBytes = 8 * 1024 * 1024;
+	const maxPhotoBytes = 4 * 1024 * 1024;
 	const acceptedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 	const postList = document.querySelector<HTMLElement>('#wish-posts');
 	const feed = document.querySelector<HTMLElement>('.wishes__feed');
@@ -322,7 +322,7 @@ import '../styles/birthday-wishes.css';
 		const invalid = incoming.find((file) => !acceptedTypes.has(file.type));
 		const tooLarge = incoming.find((file) => file.size > maxPhotoBytes);
 		if (invalid) feedback!.textContent = `${invalid.name} is not a JPG, PNG, or WebP image. Please choose a supported format.`;
-		else if (tooLarge) feedback!.textContent = `${tooLarge.name} is larger than 8 MB. Please choose a smaller photo.`;
+		else if (tooLarge) feedback!.textContent = `${tooLarge.name} is larger than 4 MB. Please choose a smaller photo.`;
 		else if (selectedFiles.length + incoming.length > maxPhotos) feedback!.textContent = `You can add ${maxPhotos - selectedFiles.length} more ${maxPhotos - selectedFiles.length === 1 ? 'photo' : 'photos'}.`;
 		else {
 			feedback!.textContent = '';
@@ -336,7 +336,9 @@ import '../styles/birthday-wishes.css';
 		if (!form.reportValidity() || !feedback || !submitButton) return;
 		feedback.classList.remove('is-success');
 		feedback.textContent = '';
+		form.setAttribute('aria-busy', 'true');
 		submitButton.disabled = true;
+		submitButton.classList.add('is-loading');
 		submitButton.textContent = 'Sending your wish…';
 		try {
 			const uploadedPhotos: Array<number | string> = [];
@@ -344,10 +346,12 @@ import '../styles/birthday-wishes.css';
 				const formData = new FormData();
 				formData.append('file', file, file.name);
 				const honeypot = form.elements.namedItem('website');
-				formData.append('website', honeypot instanceof HTMLInputElement ? honeypot.value : '');
 				const sender = form.elements.namedItem('name');
 				const senderName = sender instanceof HTMLInputElement ? sender.value.trim() : 'A friend';
-				formData.append('alt', `${senderName} shared photo ${index + 1}`);
+				formData.append('_payload', JSON.stringify({
+					alt: `${senderName} shared photo ${index + 1}`,
+					website: honeypot instanceof HTMLInputElement ? honeypot.value : '',
+				}));
 				const upload = await fetch('/api/media', { method: 'POST', body: formData });
 				if (!upload.ok) throw new Error(await readableError(upload, 'One of the photos could not be uploaded.'));
 				const media = await upload.json();
@@ -375,6 +379,8 @@ import '../styles/birthday-wishes.css';
 		} catch (error) {
 			feedback.textContent = error instanceof Error ? error.message : 'Something went wrong. Please try again.';
 		} finally {
+			form.removeAttribute('aria-busy');
+			submitButton.classList.remove('is-loading');
 			submitButton.disabled = false;
 			submitButton.textContent = 'Send my wish ♡';
 		}

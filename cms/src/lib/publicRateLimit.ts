@@ -16,13 +16,16 @@ function getRateLimiter(kind: RateLimitKind) {
   const existing = limiters.get(kind)
   if (existing) return existing
 
-  const configured = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
-  if (!configured) {
+  const redisUrl = process.env.UPSTASH_REDIS_REST_URL
+    ?? process.env.UPSTASH_REDIS_PERSONAL_BIRTHDAY_GREETINGS_KV_REST_API_URL
+  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN
+    ?? process.env.UPSTASH_REDIS_PERSONAL_BIRTHDAY_GREETINGS_KV_REST_API_TOKEN
+  if (!redisUrl || !redisToken) {
     if (process.env.NODE_ENV !== 'production') return null
     throw new APIError('Submission protection is temporarily unavailable. Please try again later.', 503)
   }
 
-  redis ??= Redis.fromEnv()
+  redis ??= new Redis({ url: redisUrl, token: redisToken })
   const limiter = new Ratelimit({
     redis,
     limiter: Ratelimit.slidingWindow(limits[kind].count, '1 h'),

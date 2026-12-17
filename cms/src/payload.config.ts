@@ -23,7 +23,7 @@ export default buildConfig({
   collections: [Users, Media, BirthdayWishes],
   upload: {
     abortOnLimit: true,
-    limits: { fileSize: 8 * 1024 * 1024 },
+    limits: { fileSize: 4 * 1024 * 1024 },
     requestSizeLimit: 42 * 1024 * 1024,
   },
   editor: lexicalEditor(),
