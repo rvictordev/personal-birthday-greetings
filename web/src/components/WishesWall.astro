@@ -21,6 +21,7 @@ import '../styles/birthday-wishes.css';
 <dialog class="wish-dialog" id="wish-form-dialog" aria-labelledby="form-title">
 	<form class="wish-form" id="wish-form">
 		<button class="wish-dialog__close" type="button" data-close-dialog aria-label="Close wish form">×</button>
+		<div class="wish-form__content">
 		<p class="eyebrow">A note for someone special</p>
 		<h2 id="form-title">Leave a little wish</h2>
 		<p class="wish-form__intro">Your note will join the wall after a quick review.</p>
@@ -40,6 +41,7 @@ import '../styles/birthday-wishes.css';
 		<p class="wish-form__hint">JPG, PNG, or WebP · up to 4 MB each</p>
 		<div class="wish-form__previews" id="photo-previews" aria-label="Selected photo previews"></div>
 		<p class="wish-form__feedback" id="form-feedback" role="status" aria-live="polite"></p>
+		</div>
 		<div class="wish-form__actions">
 			<button class="button button--ghost" type="button" data-close-dialog>Maybe later</button>
 			<button class="button button--primary" type="submit" id="submit-wish">Send my wish ♡</button>
